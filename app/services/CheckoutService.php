@@ -80,13 +80,6 @@ class CheckoutService
         $order = DB::transaction(function () use ($userId,$addressId) {
 
             $order = $this->createOrder($userId,$addressId);
-            $sessionUrl = PaymentSession::where('order_id',$order->id)
-                ->where('status','active')
-                ->first();
-            if($sessionUrl)
-            {
-                return $sessionUrl->session_url;
-            }
 
             foreach($order->items as $item)
             {

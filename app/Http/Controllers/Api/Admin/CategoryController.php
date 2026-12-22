@@ -20,8 +20,10 @@ class CategoryController extends Controller
      */
     public function index()
     {
-        return CategoryResource::collection(
-            Category::withTranslation()->latest()->paginate(15)
+        return CategoryAdminResource::collection(
+            Category::with('translations')
+            ->withCount('products')
+            ->latest()->paginate(15)
         );
     }
 

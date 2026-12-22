@@ -26,7 +26,9 @@ class CategoryAdminResource extends JsonResource
                 ]),
             
             ),
-            'products' => ProductResource::collection($this->whenLoaded('products')),
+            'products_count' => $this->whenCounted('products'),
+            'category'
+            //'products' => ProductResource::collection($this->whenLoaded('products')),
         ];
     }
 }
