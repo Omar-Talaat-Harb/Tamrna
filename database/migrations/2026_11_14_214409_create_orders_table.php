@@ -18,7 +18,7 @@ return new class extends Migration
             $table->foreignId('cart_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('gift_card_id')->nullable()->constrained('gift_cards');
             $table->decimal('total', 10, 2);
-            $table->string('status')->default('paid');
+            $table->string('status')->default('pending');
             $table->string('stripe_session_id')->nullable()->unique();
             $table->timestamps();
         });

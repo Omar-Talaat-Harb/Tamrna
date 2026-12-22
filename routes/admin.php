@@ -2,7 +2,7 @@
 
 
 use App\Http\Controllers\Api\Admin\HomeController;
-
+use App\Http\Controllers\Api\Admin\OrderContrpller;
 use App\Http\Controllers\Api\Admin\RoleController;
 use Illuminate\Support\Facades\Route;
 
@@ -14,3 +14,4 @@ Route::middleware( ['auth:api', 'token.version','role'])->group(function(){
 });
 
     Route::get('/export',[HomeController::class, 'export']);
+    Route::apiResource('orders',OrderContrpller::class);
