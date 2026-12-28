@@ -3,16 +3,15 @@
 namespace App\Http\Controllers\Api\GiftCard;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Api\GiftCard\CheckGiftCardCodeRequest;
+
 use App\Http\Requests\Api\GiftCard\StoreGiftCardRequest;
 use App\Http\Resources\UserGiftCardResource;
 use App\Models\GiftCard;
-use App\Services\CheckoutService;
+
 use Stripe\StripeClient;
 
 class GiftCardController extends Controller
 {
-    //public function __construct(private CheckoutService $service){}
     
         
     public function store(StoreGiftCardRequest $request)
@@ -42,7 +41,6 @@ class GiftCardController extends Controller
             'cancel_url'  => 'https://example.com/cancel',
         ]);
 
-        // $card->update(['stripe_session_id' => $session->id]);
 
         return response()->json(['url' => $session->url]);
     }
@@ -57,18 +55,4 @@ class GiftCardController extends Controller
            );
     }
 
-    // check a code before checkout
-    // public function check(CheckGiftCardCodeRequest $request)
-    // {
-
-    //     return $this->service->checkcode($request->validated());
-
-    //     // $card = GiftCard::where('code', )
-    //     //     ->where('status', 'active')
-    //     //     ->first();
-
-    //     // abort_if(! $card, 422, 'Invalid or already used code');
-
-    //     // return response()->json(['amount' => $card->amount]);
-    // }
 }

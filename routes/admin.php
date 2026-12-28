@@ -1,9 +1,9 @@
 <?php
 
-use App\Http\Controllers\Api\Admin\BannerController;
-use App\Http\Controllers\Api\Admin\HomeController;
-use App\Http\Controllers\Api\Admin\OrderContrpller;
-use App\Http\Controllers\Api\Admin\RoleController;
+use App\Http\Controllers\Api\Admin\Dashboard\BannerController;
+use App\Http\Controllers\Api\Admin\Dashboard\HomeController;
+use App\Http\Controllers\Api\Admin\Dashboard\OrderContrpller;
+use App\Http\Controllers\Api\Admin\Dashboard\RoleController;
 use Illuminate\Support\Facades\Route;
 
 

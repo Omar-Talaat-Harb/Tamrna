@@ -55,24 +55,24 @@ class ProfileController extends Controller
     //     ]);
     // }
 
-    // public function updateProfile(UpdateProfileRequest $request)
-    // {
-    //     $validated = $request->validated();
-    //     $user = Auth::user();
-    //     $user->profile->fill($validated)->save();
-    //     return response()->json([
-    //         'status'=>'success',
-    //         'data'=> $user->profile
-    //     ]);
+    public function updateProfile(UpdateProfileRequest $request)
+    {
+        $validated = $request->validated();
+        $user = Auth::user();
+        $user->profile->fill($validated)->save();
+        return response()->json([
+            'status'=>'success',
+            'data'=> $user->profile
+        ]);
 
-    //     //dd($user->profile()->create($validated));
-    //     // if($profile->user_id)  //will always have value-
-    //     // {
-    //     //     $user->profile->update($validated);
-    //     // }else{
-    //     //     $user->profile()->create($validated);
-    //     // }
+        //dd($user->profile()->create($validated));
+        // if($profile->user_id)  //will always have value-
+        // {
+        //     $user->profile->update($validated);
+        // }else{
+        //     $user->profile()->create($validated);
+        // }
 
-    // }
+    }
 
 }

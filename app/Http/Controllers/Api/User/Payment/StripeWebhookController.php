@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Api\Payment;
+namespace App\Http\Controllers\Api\User\Payment;
 
 use App\Http\Controllers\Controller;
 

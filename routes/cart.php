@@ -2,8 +2,8 @@
 
 
 use App\Http\Controllers\Api\Cart\CartController;
-use App\Http\Controllers\Api\Order\CheckoutController;
-use App\Http\Controllers\Api\Payment\StripeWebhookController;
+use App\Http\Controllers\Api\User\Order\CheckoutController;
+use App\Http\Controllers\Api\User\Payment\StripeWebhookController;
 use Illuminate\Support\Facades\Route;
 
 
