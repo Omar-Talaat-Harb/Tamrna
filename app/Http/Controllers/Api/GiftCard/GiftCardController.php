@@ -7,10 +7,14 @@ use App\Http\Requests\Api\GiftCard\CheckGiftCardCodeRequest;
 use App\Http\Requests\Api\GiftCard\StoreGiftCardRequest;
 use App\Http\Resources\UserGiftCardResource;
 use App\Models\GiftCard;
+use App\Services\CheckoutService;
 use Stripe\StripeClient;
 
 class GiftCardController extends Controller
 {
+    //public function __construct(private CheckoutService $service){}
+    
+        
     public function store(StoreGiftCardRequest $request)
     {
         $data = $request->validated();
@@ -54,15 +58,17 @@ class GiftCardController extends Controller
     }
 
     // check a code before checkout
-    public function check(CheckGiftCardCodeRequest $request)
-    {
+    // public function check(CheckGiftCardCodeRequest $request)
+    // {
 
-        $card = GiftCard::where('code', $request->validated())
-            ->where('status', 'active')
-            ->first();
+    //     return $this->service->checkcode($request->validated());
 
-        abort_if(! $card, 422, 'Invalid or already used code');
+    //     // $card = GiftCard::where('code', )
+    //     //     ->where('status', 'active')
+    //     //     ->first();
 
-        return response()->json(['amount' => $card->amount]);
-    }
+    //     // abort_if(! $card, 422, 'Invalid or already used code');
+
+    //     // return response()->json(['amount' => $card->amount]);
+    // }
 }

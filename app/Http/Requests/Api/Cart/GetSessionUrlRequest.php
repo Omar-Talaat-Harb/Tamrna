@@ -14,7 +14,8 @@ class GetSessionUrlRequest extends ApiMasterRequest
             'address_id' => [
                 'required',
                 Rule::exists('addresses', 'id')->where('user_id', auth('api')->id()),
-            ]
+            ],
+            'gift_card' => ['sometimes','string']
         ];
     }
 }

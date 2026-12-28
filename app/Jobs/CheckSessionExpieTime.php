@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Models\GiftCard;
 use App\Models\Order;
 use App\Models\PaymentSession;
 use App\Models\Product;
@@ -55,6 +56,8 @@ class CheckSessionExpieTime implements ShouldQueue
 
         // $order->update(['status' => 'cancelled']); 
         $paymentSession->update(['status' => 'expired']);
+        $gift_card = GiftCard::whereKey($order->gift_card_id)
+        ->update(['status'=>'active']);
     });
 
     //$stripe->checkout->sessions->expire($paymentSession->stripe_session_id);

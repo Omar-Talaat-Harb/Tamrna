@@ -28,8 +28,10 @@ class CheckoutController extends Controller
     }
     public function getSessionUrl(GetSessionUrlRequest $request)
     {
+        // $data = $request->validated();
+        // $data['user_id'] = auth('api')->id();
         return response()->json([
-            'url' => $this->checkout->createSession(auth('api')->id(),$request->validated('address_id')),
+            'url' => $this->checkout->createSession(auth('api')->id(),$request->validated('address_id'),$request->validated('gift_card')),
         ]);
     }
 

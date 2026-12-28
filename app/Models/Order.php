@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Order extends Model
 {
-        protected $fillable = ['user_id','address_id', 'cart_id','total', 'status', 'stripe_session_id'];
+        protected $fillable = ['user_id','address_id', 'cart_id','gift_card_id','total', 'status', 'stripe_session_id','discount'];
     public function items()
     {
         return $this->hasMany(OrderItem::class);

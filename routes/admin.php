@@ -11,8 +11,8 @@ Route::middleware( ['auth:api', 'token.version','role'])->group(function(){
     Route::apiResource('roles', RoleController::class);
     Route::get('/home',[HomeController::class, 'index'])->name('admin.index');
     Route::apiResource('banners',BannerController::class);
+    Route::apiResource('orders',OrderContrpller::class);
 
 });
 
     Route::get('/export',[HomeController::class, 'export']);
-    Route::apiResource('orders',OrderContrpller::class);

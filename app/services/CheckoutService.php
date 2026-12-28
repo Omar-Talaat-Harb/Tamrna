@@ -4,11 +4,12 @@ namespace App\Services;
 
 use App\Jobs\CheckSessionExpieTime;
 use App\Models\Cart;
+use App\Models\GiftCard;
 use App\Models\Order;
 use App\Models\PaymentSession;
 use App\Models\Product;
-use Illuminate\Support\Facades\DB;
 
+use Illuminate\Support\Facades\DB;
 use Stripe\StripeClient;
 
 class CheckoutService
@@ -65,19 +66,19 @@ class CheckoutService
     }
 
 
-    public function createSession(int $userId, int $addressId): string
+    public function createSession(int $userId, int $addressId,?string $gift_card = null): string
     {
 
         $sessionUrl = PaymentSession::where('user_id',$userId)
                 ->where('status','active')
                 ->first();
-            if($sessionUrl)
-            {
-                return $sessionUrl->session_url;
-            }
+        if($sessionUrl)
+        {
+            return $sessionUrl->session_url;
+        }
 
 
-        $order = DB::transaction(function () use ($userId,$addressId) {
+        $order = DB::transaction(function () use ($userId,$addressId,$gift_card) {
 
             $order = $this->createOrder($userId,$addressId);
 
@@ -89,30 +90,70 @@ class CheckoutService
                 $product->decrement('stock',$item['quantity']);
                 $product->increment('reserved_stock',$item['quantity']);
             }
+
+            if ($gift_card) {
+                $this->applyGiftCard($order, $gift_card);
+            }
             return $order;
 
         });
 
-
-
-        $session = $this->stripe->checkout->sessions->create([
-            'mode' => 'payment',
-            'line_items' => $order->items->map(fn ($item) => [
-                'quantity' => $item->quantity,
-                'price_data' => [
-                    'currency' => 'usd',
-                    'unit_amount' => (int) round($item->product->price * 100),
-                    'product_data' => ['name' => $item->product->title],
+        try {
+            $params = [
+                'mode' => 'payment',
+                'line_items' => $order->items->map(fn ($item) => [
+                    'quantity' => $item->quantity,
+                    'price_data' => [
+                        'currency' => 'usd',
+                        'unit_amount' => (int) round($item->product->price * 100),
+                        'product_data' => ['name' => $item->product->title],
+                    ],
+                ])->values()->all(),
+                'metadata' => [
+                    'cart_id' => $order->cart_id,
+                    'order_id' => $order->id,
+                    'user_id' => $userId,
                 ],
-            ])->values()->all(),
-            'metadata' => [
-                'cart_id' => $order->cart_id,
-                'order_id'=> $order->id,
-                'user_id' => $userId,
-            ],
-            'success_url' => 'https://example.com/success',
-            'cancel_url' => 'https://example.com/cancel',
-        ]);
+                'success_url' => 'https://example.com/success',
+                'cancel_url' => 'https://example.com/cancel',
+            ];
+
+            if ($order->discount > 0) {
+                $coupon = $this->stripe->coupons->create([
+                    'amount_off' => (int) round($order->discount * 100),
+                    'currency' => 'usd',
+                    'duration' => 'once',
+                ]);
+
+                $params['discounts'] = [['coupon' => $coupon->id]];
+            }
+            //dd($order);
+
+            $session = $this->stripe->checkout->sessions->create($params);
+        } catch (\Throwable $e) {
+            throw $e;
+        }
+
+        // if($giftCard){}
+
+        // $session = $this->stripe->checkout->sessions->create([
+        //     'mode' => 'payment',
+        //     'line_items' => $order->items->map(fn ($item) => [
+        //         'quantity' => $item->quantity,
+        //         'price_data' => [
+        //             'currency' => 'usd',
+        //             'unit_amount' => (int) round($item->product->price * 100),
+        //             'product_data' => ['name' => $item->product->title],
+        //         ],
+        //     ])->values()->all(),
+        //     'metadata' => [
+        //         'cart_id' => $order->cart_id,
+        //         'order_id'=> $order->id,
+        //         'user_id' => $userId,
+        //     ],
+        //     'success_url' => 'https://example.com/success',
+        //     'cancel_url' => 'https://example.com/cancel',
+        // ]);
         PaymentSession::create([
             'user_id'=> auth('api')->id(),
             'order_id'=>$order->id,
@@ -135,5 +176,34 @@ class CheckoutService
         ->first();
 
         return $cart;
+    }
+
+    public function checkcode(string $gift_card)
+    {
+
+        $gift_card = GiftCard::where('code', $gift_card)
+            ->where('status', 'active')
+            ->first();
+            //dd($card);
+
+        abort_if(! $gift_card, 422, 'Invalid or already used code');
+
+        return $gift_card;
+    }
+
+    private function applyGiftCard(Order $order, string $gift_card): void
+    {
+        $gift_card = $this->checkcode($gift_card);
+
+        //dd($card);
+        $discount = min($gift_card->amount, $order->total);
+        $remaining = round($order->total - $discount, 2);
+
+
+        $order->update([
+            'gift_card_id' => $gift_card->id, 
+            'discount' => $discount, 
+            'total' => $remaining]);
+        $gift_card->update(['status' => 'reserved']);
     }
 }
